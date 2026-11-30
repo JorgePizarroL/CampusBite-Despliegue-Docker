@@ -264,3 +264,64 @@ Se verificó la consistencia entre réplicas, la persistencia de pedidos, la ide
 También se comprobó la integración de REST, Kafka y WebSockets con el frontend Angular dentro del entorno dockerizado.
 
 Los resultados corresponden a las condiciones evaluadas y no constituyen una garantía de disponibilidad absoluta en producción.
+
+---
+
+## PD-12. Validación del despliegue desde un clon limpio
+
+**Objetivo:** comprobar la reproducibilidad del despliegue utilizando únicamente los archivos disponibles en GitHub.
+
+**Procedimiento:**
+
+1. Detener el despliegue original conservando sus volúmenes.
+2. Clonar el repositorio en un directorio independiente.
+3. Verificar que el archivo `.env` no exista inicialmente.
+4. Ejecutar `powershell -ExecutionPolicy Bypass -File .\iniciar.ps1`.
+5. Comprobar los contenedores y el acceso mediante HTTP.
+6. Crear un pedido y verificar la notificación de pedido listo.
+
+**Resultados obtenidos:**
+
+- Clonado exitoso del repositorio.
+- Generación automática del archivo `.env`.
+- Inicio de los 11 contenedores.
+- Dos réplicas saludables de la API REST.
+- Respuesta HTTP 200 OK.
+- Funcionamiento del frontend y recepción de notificaciones.
+
+**Resultado:** satisfactorio.
+
+**Limitación:** la prueba se realizó en un directorio independiente del mismo equipo, con posibilidad de reutilizar la caché de Docker. No se realizó en una computadora diferente.
+
+**Evidencias:**
+
+- [Validación desde un clon limpio](evidencias-docker/27-validacion-clon-limpio.png)
+- [Prueba funcional](evidencias-docker/28-prueba-funcional-clon-limpio.png)
+
+---
+
+## PD-13. Cambio de puerto público y escalabilidad configurable
+
+**Objetivo:** comprobar que el puerto público y el número de réplicas pueden modificarse mediante variables de entorno sin cambiar el código fuente.
+
+**Configuración aplicada:**
+
+```env
+PROXY_PORT=8081
+API_REPLICAS=3
+```
+
+**Resultados obtenidos:**
+
+- Tres réplicas saludables de la API REST.
+- Proxy Nginx saludable.
+- Puerto público 8081 redirigido al puerto interno 8080.
+- Respuesta HTTP 200 OK.
+- Acceso correcto a la interfaz Angular desde el nuevo puerto.
+
+**Resultado:** satisfactorio.
+
+**Evidencias:**
+
+- [Cambio de puerto y réplicas](evidencias-docker/29-cambio-puerto-y-replicas.png)
+- [Frontend en el puerto 8081](evidencias-docker/29B-frontend-puerto-8081.png)
