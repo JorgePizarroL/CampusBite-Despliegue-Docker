@@ -1,141 +1,254 @@
-# CampusBite
+# CampusBite – Despliegue de sistemas distribuidos con Docker
 
-Sistema distribuido de pedidos para la cafetería del campus. Permite a los estudiantes realizar pedidos desde una aplicación web, a cocina gestionar su preparación y a administración consultar estadísticas de ventas.
+CampusBite es un sistema distribuido para la gestión de pedidos de una cafetería universitaria.
 
-## 1. Tecnologías utilizadas
+El proyecto integra REST, Apache Kafka y WebSockets mediante una arquitectura de microservicios desplegada con Docker Compose.
 
-- **Frontend:** Angular, TypeScript, HTML y CSS.
-- **Backend:** Python y Flask.
-- **Mensajería:** Apache Kafka.
-- **Comunicación en tiempo real:** WebSockets.
-- **Contenedores:** Docker.
+## 1. Objetivo
 
-## 2. Arquitectura del sistema
+Implementar un despliegue reproducible de CampusBite mediante contenedores, incorporando persistencia de datos, escalabilidad horizontal de la API, aislamiento de servicios internos y tolerancia a fallos.
 
-CampusBite utiliza una arquitectura basada en microservicios y tres mecanismos de comunicación:
+## 2. Tecnologías utilizadas
 
-| Mecanismo | Tecnología | Función |
-|---|---|---|
-| REST | Flask | Crear y consultar pedidos. |
-| Mensajería asíncrona | Apache Kafka | Distribuir eventos entre los microservicios. |
-| Comunicación en tiempo real | WebSocket | Notificar al estudiante cuando su pedido está listo. |
-
-### Componentes principales
-
-- **Frontend Angular:** interfaz para estudiantes, cocina y administración.
-- **API de pedidos:** recibe solicitudes REST y publica eventos en Kafka.
-- **Microservicio de cocina:** recibe pedidos y gestiona su preparación.
-- **Microservicio de estadísticas:** procesa eventos para calcular ventas y productos vendidos.
-- **Microservicio de notificaciones:** envía actualizaciones al estudiante mediante WebSocket.
-- **Apache Kafka:** permite la comunicación asíncrona entre los servicios.
-
-### Flujo de comunicación
-
-1. El estudiante crea un pedido desde Angular.
-2. La API recibe el pedido mediante REST.
-3. La API publica el evento `pedido-creado` en Kafka.
-4. Cocina recibe el pedido y lo prepara.
-5. Cuando termina, se actualiza su estado a `LISTO`.
-6. Se publica el evento `pedido-listo` en Kafka.
-7. El servicio de notificaciones informa al estudiante mediante WebSocket.
-8. El servicio de estadísticas procesa los eventos para actualizar el dashboard administrativo.
+| Tecnología | Responsabilidad |
+|---|---|
+| Angular | Interfaz de usuario |
+| Python 3.12 | Implementación de microservicios |
+| Flask | API REST |
+| Apache Kafka 3.7.0 | Comunicación asíncrona |
+| WebSockets | Notificaciones en tiempo real |
+| PostgreSQL 16.6 | Persistencia de pedidos |
+| Nginx 1.28.0 | Proxy inverso y balanceo |
+| Docker Compose | Despliegue de contenedores |
 
 ## 3. Requisitos previos
 
-- Node.js y npm.
-- Angular CLI.
-- Python 3.
-- Docker Desktop con Docker Compose.
+- Git.
+- Docker Desktop o Docker Engine con Docker Compose.
+- Docker en ejecución.
+- PowerShell para utilizar el script de inicio en Windows.
+
+No es necesario instalar Python, Node.js, Angular CLI, PostgreSQL o Kafka directamente en el equipo anfitrión.
 
 ## 4. Instalación y ejecución
 
-### Backend
-
-Desde la carpeta `backend`, instalar las dependencias:
+Clonar el repositorio:
 
 ```bash
-python -m pip install flask kafka-python-ng websockets
+git clone https://github.com/JorgePizarroL/CampusBite-Despliegue-Docker.git
+cd CampusBite-Despliegue-Docker
 ```
 
-Iniciar Kafka:
+Desde Windows, ejecutar:
 
-```bash
-docker compose up -d kafka
+```powershell
+powershell -ExecutionPolicy Bypass -File .\iniciar.ps1
 ```
 
-Los microservicios se ejecutan desde sus respectivos archivos Python.
+El script genera el archivo `.env` cuando no existe, configura una contraseña local para PostgreSQL y ejecuta Docker Compose para construir e iniciar los contenedores.
 
-### Frontend
+El primer inicio puede tardar varios minutos debido a la descarga de imágenes y la construcción de los servicios.
 
-Desde la carpeta `frontend`, instalar las dependencias:
+Una vez iniciado el sistema, acceder a:
 
-```bash
-npm install
-```
+http://localhost:8080
 
-Iniciar la aplicación:
+## 5. Interfaces disponibles
 
-```bash
-ng serve
-```
-
-Abrir en el navegador:
-
-`http://localhost:4200`
-
-## 5. Servicios y endpoints
-
-| Servicio | Dirección |
+| Interfaz | Dirección |
 |---|---|
-| API de pedidos | `http://localhost:5000` |
-| Microservicio de cocina | `http://localhost:5001` |
-| Microservicio de estadísticas | `http://localhost:5002` |
-| Servidor WebSocket | `ws://localhost:8765` |
-| Aplicación Angular | `http://localhost:4200` |
+| Estudiante | http://localhost:8080/estudiante |
+| Cocina | http://localhost:8080/cocina |
+| Administrador | http://localhost:8080/admin |
 
-### Endpoints REST
+El frontend se ejecuta dentro de Docker. No es necesario ejecutar `ng serve`.
 
-| Método | Endpoint | Función |
-|---|---|---|
-| POST | `/pedidos` | Crear pedido. |
-| GET | `/pedidos/<id>` | Consultar pedido. |
-| GET | `/cocina/pedidos` | Consultar pedidos de cocina. |
-| POST | `/cocina/pedidos/<id>/listo` | Marcar pedido como listo. |
-| GET | `/estadisticas` | Consultar estadísticas. |
+## 6. Arquitectura de comunicación
 
-La creación de pedidos utiliza la cabecera `Idempotency-Key` para identificar los reintentos de una misma solicitud.
+### REST
 
-## 6. Topics de Kafka
+Permite crear pedidos, consultar su estado, gestionar pedidos desde Cocina y consultar estadísticas.
 
-- `pedido-creado`: comunica la creación de nuevos pedidos.
-- `pedido-listo`: comunica que un pedido terminó su preparación.
+La API se ejecuta mediante dos réplicas detrás de Nginx.
 
-## 7. Funcionalidades implementadas
+### Kafka
 
-- Catálogo de productos.
-- Carrito de compras.
-- Creación de pedidos mediante REST.
-- Recepción y gestión de pedidos en cocina.
-- Actualización del estado de los pedidos.
-- Notificaciones en tiempo real mediante WebSocket.
-- Comunicación asíncrona mediante Apache Kafka.
-- Dashboard administrativo con estadísticas de ventas.
+Distribuye eventos de forma asíncrona entre los microservicios mediante los tópicos:
 
-## 8. Consideraciones
+- `pedido-creado`
+- `pedido-listo`
 
-- Kafka debe estar activo para el funcionamiento de los consumidores.
-- Los servicios backend deben estar ejecutándose para completar el flujo de pedidos.
-- Los pedidos y las estadísticas se mantienen en memoria, por lo que pueden reiniciarse al detener los servicios.
-- Los puertos utilizados deben estar disponibles en el equipo.
+### WebSockets
 
-## 9. Documentación complementaria
+Permite notificar al estudiante cuando su pedido está listo.
 
-La carpeta `docs` contiene la documentación del proyecto:
+Las conexiones WebSocket se establecen mediante el proxy Nginx.
 
-- Arquitectura y diagramas.
-- Registros de decisiones arquitectónicas (ADR).
-- Pruebas de comportamiento.
-- Bitácora de uso de inteligencia artificial.
+## 7. Servicios desplegados
 
-## 10. Link del vídeo
-https://www.youtube.com/watch?v=U3_duT5znyI
+| Servicio | Instancias | Puerto interno |
+|---|---:|---|
+| Proxy Nginx | 1 | 8080 |
+| Frontend Angular | 1 | 8080 |
+| API REST | 2 | 5000 |
+| Cocina | 1 | 5001 |
+| Caja | 1 | No aplica |
+| Facturación | 1 | No aplica |
+| Estadísticas | 1 | 5002 |
+| Notificaciones | 1 | 8765 |
+| Kafka | 1 | 9092 |
+| PostgreSQL | 1 | 5432 |
+
+Únicamente el proxy publica un puerto hacia el equipo anfitrión.
+
+## 8. Variables de entorno
+
+El archivo `.env.example` contiene la plantilla de configuración.
+
+| Variable | Valor predeterminado o propósito |
+|---|---|
+| PROXY_PORT | 8080 |
+| API_REPLICAS | 2 |
+| API_PORT | 5000 |
+| COCINA_PORT | 5001 |
+| ESTADISTICAS_PORT | 5002 |
+| WEBSOCKET_PORT | 8765 |
+| KAFKA_BROKER | kafka:9092 |
+| POSTGRES_DB | campusbite |
+| POSTGRES_USER | campusbite |
+| POSTGRES_PASSWORD | Contraseña generada localmente |
+
+El archivo `.env` no debe incorporarse al repositorio.
+
+### Cambiar el puerto público
+
+Modificar en `.env`:
+
+```env
+PROXY_PORT=8081
+```
+
+Aplicar los cambios:
+
+```bash
+docker compose up -d
+```
+
+Acceder a http://localhost:8081.
+
+### Cambiar el número de réplicas
+
+Modificar en `.env`:
+
+```env
+API_REPLICAS=3
+```
+
+Aplicar los cambios:
+
+```bash
+docker compose up -d
+docker compose ps api
+```
+
+Los puertos internos deben mantenerse en sus valores predeterminados mientras no se actualice la configuración correspondiente de Nginx.
+
+## 9. Persistencia
+
+El despliegue utiliza dos volúmenes:
+
+- `postgres_data`: pedidos, claves de idempotencia y eventos pendientes.
+- `kafka_data`: registros y datos del broker Kafka.
+
+Para detener el sistema:
+
+```bash
+docker compose down
+```
+
+Para iniciarlo nuevamente:
+
+```bash
+docker compose up -d
+```
+
+Los volúmenes se conservan al ejecutar docker compose down.
+
+Advertencia: ejecutar `docker compose down -v` elimina los volúmenes y sus datos.
+
+## 10. Comandos de administración
+
+Consultar contenedores:
+
+```bash
+docker compose ps
+```
+
+Consultar registros:
+
+```bash
+docker compose logs
+```
+
+Consultar registros de la API:
+
+```bash
+docker compose logs api
+```
+
+Consultar registros de notificaciones:
+
+```bash
+docker compose logs notificaciones
+```
+
+Validar la configuración:
+
+```bash
+docker compose config --quiet
+```
+
+## 11. Pruebas realizadas
+
+Se realizaron pruebas de:
+
+- Escalabilidad con almacenamiento en memoria.
+- Consistencia entre réplicas mediante PostgreSQL.
+- Idempotencia compartida.
+- Persistencia después de eliminar contenedores.
+- Comunicación mediante Kafka.
+- Integración de Angular.
+- Notificaciones mediante WebSockets.
+- Aislamiento de puertos internos.
+- Continuidad de la API ante la caída de una réplica.
+- Ejecución del proxy sin privilegios root.
+
+Durante la prueba de tolerancia a fallos, las 20 solicitudes realizadas obtuvieron HTTP 201 y los 20 pedidos fueron almacenados correctamente en PostgreSQL.
+
+## 12. Documentación
+
+- [ADR-004: Selección de mecanismos](docs/ADR/ADR-004-SELECCION-DE-MECANISMOS.md)
+- [ADR-005: Persistencia](docs/ADR/ADR-005-PERSISTENCIA.md)
+- [ADR-006: Redes y exposición](docs/ADR/ADR-006-REDES-Y-EXPOSICION.md)
+- [ADR-007: Escalabilidad](docs/ADR/ADR-007-ESCALABILIDAD.md)
+- [Escenarios de atributos de calidad](docs/arquitectura/atributos-calidad/escenarios-calidad.md)
+- [Diagrama de despliegue](docs/arquitectura/diagrama-despliegue.md)
+- [Pruebas de despliegue](docs/pruebas-despliegue-docker.md)
+- [Evidencias](docs/evidencias-docker/)
+- [Bitácora de uso de inteligencia artificial](docs/bitacora-IA/bitacora.md)
+
+## 13. Limitaciones
+
+La escalabilidad horizontal fue implementada y comprobada en la API REST.
+
+Los consumidores con estado en memoria y el servicio de notificaciones requieren mecanismos adicionales para escalar horizontalmente.
+
+La política de reinicio automático se encuentra configurada, aunque su funcionamiento no pudo demostrarse experimentalmente.
+
+El despliegue corresponde a un entorno académico y no incorpora todas las medidas de seguridad y alta disponibilidad requeridas en producción.
+
+## 14. Conclusión
+
+CampusBite integra tres mecanismos de comunicación dentro de un despliegue basado en contenedores.
+
+La incorporación de PostgreSQL, Nginx y Docker Compose permite mejorar la consistencia de los datos, la reproducibilidad del entorno y la continuidad del servicio REST ante fallos parciales.

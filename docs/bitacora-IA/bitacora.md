@@ -19,3 +19,79 @@ Las sugerencias proporcionadas por ChatGPT no se aplicaron automáticamente. El 
 Se identificó que algunas respuestas requerían ajustes para adaptarse a las tecnologías, estructura y necesidades de CampusBite. Por ejemplo, fue necesario adaptar las recomendaciones de comunicación a los servicios desarrollados con Flask, Kafka y Angular.
 
 Por ello, la IA fue utilizada como apoyo al aprendizaje y al desarrollo, sin reemplazar el análisis, las decisiones ni el trabajo de los integrantes.
+
+---
+
+# Registro de uso de IA – Práctica de despliegue Docker
+
+Fecha: 30 de noviembre de 2026.
+
+---
+
+# Bitácora de uso de inteligencia artificial – Despliegue Docker de CampusBite
+
+## 1. Información general
+
+**Herramienta utilizada:** ChatGPT.
+
+**Fecha:** 30 de noviembre de 2026.
+
+**Proyecto:** CampusBite.
+
+**Actividad:** Despliegue de sistemas distribuidos mediante Docker.
+
+## 2. Registro de consultas
+
+| ID | Consulta realizada | Respuesta u orientación de la IA | Aplicación en el proyecto |
+|---|---|---|---|
+| IA-01 | ¿Cómo desplegar los microservicios existentes mediante Docker? | Orientación sobre Dockerfiles, imágenes versionadas y Docker Compose. | Construcción de contenedores independientes. |
+| IA-02 | ¿Cómo ejecutar dos réplicas de la API REST? | Configuración de réplicas y balanceo mediante Nginx. | Implementación de escalabilidad horizontal. |
+| IA-03 | ¿Por qué un pedido devuelve HTTP 200 y posteriormente HTTP 404? | Identificación del estado independiente en memoria de las réplicas. | Registro de la inconsistencia y análisis de alternativas de persistencia. |
+| IA-04 | ¿Cómo compartir los pedidos entre réplicas? | Propuesta de PostgreSQL y almacenamiento persistente mediante volúmenes. | Sustitución del almacenamiento en memoria de la API. |
+| IA-05 | ¿Cómo evitar pedidos duplicados? | Uso de restricciones de unicidad, transacciones y claves de idempotencia. | Implementación de idempotencia compartida. |
+| IA-06 | ¿Cómo reducir el riesgo de perder eventos después de registrar un pedido? | Orientación sobre el patrón de eventos pendientes y reintentos de publicación. | Incorporación de una tabla de eventos pendientes. |
+| IA-07 | ¿Cómo conectar los microservicios con Kafka dentro de Docker? | Uso de nombres de servicios y variables de entorno en lugar de localhost. | Adaptación de las conexiones internas. |
+| IA-08 | ¿Cómo ejecutar Angular sin ng serve? | Construcción del frontend y publicación de archivos estáticos mediante Nginx. | Dockerización del frontend. |
+| IA-09 | ¿Cómo integrar REST y WebSockets mediante un único puerto? | Configuración de rutas y cabeceras de actualización de protocolo en Nginx. | Integración del frontend y los servicios internos. |
+| IA-10 | ¿Cómo comprobar que los puertos internos no están expuestos? | Uso de Test-NetConnection y consultas HTTP al proxy. | Prueba de aislamiento de servicios. |
+| IA-11 | ¿Cómo comprobar la tolerancia a fallos de la API? | Generación de solicitudes y detención de una réplica durante la prueba. | Verificación de 20 pedidos exitosos. |
+| IA-12 | ¿Cómo comprobar la recuperación automática? | Uso de señales de terminación y consulta del contador de reinicios. | Prueba no concluyente, documentada como limitación. |
+| IA-13 | ¿Cómo ejecutar Nginx sin privilegios root? | Uso de una imagen sin privilegios y adaptación de rutas temporales. | Configuración y verificación del proxy con UID 101. |
+| IA-14 | ¿Cómo documentar las decisiones de despliegue? | Orientación para elaborar ADR, diagramas y relacionarlos con los atributos de calidad. | Documentación arquitectónica. |
+| IA-15 | ¿Cómo organizar las evidencias y el README? | Propuesta de estructura para resultados, comandos y limitaciones. | Documentación final del despliegue. |
+
+## 3. Errores y correcciones durante el desarrollo
+
+| Problema identificado | Corrección aplicada o resultado |
+|---|---|
+| Docker no estaba disponible inicialmente. | Se inició Docker Desktop y se verificó su funcionamiento. |
+| Las réplicas de la API devolvían resultados inconsistentes. | Se incorporó PostgreSQL como almacenamiento compartido. |
+| Las conexiones internas utilizaban localhost. | Se utilizaron nombres de servicios dentro de la red Docker. |
+| Se propuso detener una réplica utilizando un nombre de servicio incorrecto. | Se corrigió el comando utilizando el nombre específico del contenedor. |
+| Se duplicó el bloque healthcheck dentro de PostgreSQL. | Se trasladó el segundo healthcheck al servicio proxy. |
+| Los intentos de finalizar el proceso principal no provocaron un reinicio automático. | Se registró el resultado como prueba no concluyente. |
+| Algunos servicios mantienen estado en memoria. | Se decidió no replicarlos y documentar esta limitación. |
+
+## 4. Validación de las respuestas
+
+Las orientaciones proporcionadas por la inteligencia artificial fueron contrastadas mediante la ejecución de comandos, revisión de registros, consultas SQL y pruebas funcionales desde el navegador.
+
+Las capturas almacenadas en el directorio de evidencias corresponden a resultados obtenidos durante la ejecución del sistema.
+
+Las pruebas que no pudieron completarse satisfactoriamente se registraron como limitaciones, evitando presentar resultados no comprobados.
+
+## 5. Responsabilidad sobre el trabajo
+
+La inteligencia artificial se utilizó como herramienta de asistencia técnica para analizar errores, proponer configuraciones, generar borradores de código y apoyar la elaboración de documentación.
+
+La revisión, ejecución, integración y validación de las soluciones fueron realizadas por el responsable de la práctica.
+
+La herramienta de inteligencia artificial no se considera autora del proyecto ni sustituye la responsabilidad académica sobre las decisiones y resultados presentados.
+
+## 6. Reflexión
+
+El uso de inteligencia artificial facilitó la identificación de problemas relacionados con el despliegue, la comunicación entre contenedores y la consistencia de los datos.
+
+Sin embargo, algunas propuestas necesitaron correcciones y validaciones adicionales. Esto demuestra la importancia de comprobar experimentalmente las respuestas antes de incorporarlas al sistema.
+
+El aprendizaje principal fue comprender que replicar un servicio no garantiza por sí solo la consistencia ni la disponibilidad, y que la gestión del estado y los mecanismos de comunicación condicionan las decisiones de despliegue.
