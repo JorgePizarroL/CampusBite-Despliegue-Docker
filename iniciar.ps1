@@ -17,8 +17,22 @@ else {
     Write-Host "Utilizando configuracion existente."
 }
 
-docker compose up -d --build
+docker compose up -d --build --wait --wait-timeout 300
 
 if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
+
+$linea = Get-Content ".env" | Where-Object { $_ -match '^PROXY_PORT=' }
+
+$puerto = 8080
+
+if ($linea) {
+    $puerto = ($linea -split '=', 2)[1]
+}
+
+Write-Host ""
+Write-Host "CampusBite iniciado correctamente." -ForegroundColor Green
+Write-Host "Acceso: http://localhost:$puerto" -ForegroundColor Cyan
+
+docker compose ps
