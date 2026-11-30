@@ -32,6 +32,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka_data:/var/lib/kafka/data
     healthcheck:
       test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
       interval: 10s
@@ -71,6 +74,105 @@ services:
     networks:
       - interna
 
+  caja:
+    build:
+      context: ./backend
+      dockerfile: caja/Dockerfile
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER:-kafka:9092}
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - interna
+
+  cocina:
+    build:
+      context: ./backend
+      dockerfile: cocina/Dockerfile
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER:-kafka:9092}
+      PUERTO: ${COCINA_PORT:-5001}
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PUERTO'] + '/cocina/pedidos', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - interna
+
+  facturacion:
+    build:
+      context: ./backend
+      dockerfile: facturacion/Dockerfile
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER:-kafka:9092}
+    depends_on:
+      kafka:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - interna
+
+  estadisticas:
+    build:
+      context: ./backend
+      dockerfile: estadisticas/Dockerfile
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER:-kafka:9092}
+      PUERTO: ${ESTADISTICAS_PORT:-5002}
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.environ['PUERTO'] + '/estadisticas', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - interna
+
+  notificaciones:
+    build:
+      context: ./backend
+      dockerfile: notificaciones/Dockerfile
+    environment:
+      KAFKA_BROKER: ${KAFKA_BROKER:-kafka:9092}
+      PUERTO_WEBSOCKET: ${WEBSOCKET_PORT:-8765}
+    depends_on:
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, socket; socket.create_connection(('127.0.0.1', int(os.environ['PUERTO_WEBSOCKET'])), 3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - interna
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - interna
+
   proxy:
     image: nginx:1.28.0-alpine
     ports:
@@ -79,6 +181,14 @@ services:
       - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
       api:
+        condition: service_healthy
+      cocina:
+        condition: service_healthy
+      estadisticas:
+        condition: service_healthy
+      notificaciones:
+        condition: service_healthy
+      frontend:
         condition: service_healthy
     restart: unless-stopped
     networks:
@@ -90,3 +200,4 @@ networks:
 
 volumes:
   postgres_data:
+  kafka_data:

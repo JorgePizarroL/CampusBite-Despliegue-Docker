@@ -28,7 +28,7 @@ export class CocinaService {
 
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5001/cocina/pedidos';
+  private apiUrl = '/cocina/pedidos';
 
   obtenerPedidos(): Observable<RespuestaPedidos> {
     return this.http.get<RespuestaPedidos>(this.apiUrl);

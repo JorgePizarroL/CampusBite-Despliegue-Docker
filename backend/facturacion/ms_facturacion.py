@@ -1,10 +1,11 @@
+import os
 import json
 import time
 import traceback
 from datetime import datetime
 from kafka import KafkaConsumer
 
-KAFKA_BROKER = "localhost:9092"
+KAFKA_BROKER = os.getenv("KAFKA_BROKER", "localhost:9092")
 TOPICO_PEDIDO_CREADO = "pedido-creado"
 GRUPO_FACTURACION = "grupo-facturacion"
 

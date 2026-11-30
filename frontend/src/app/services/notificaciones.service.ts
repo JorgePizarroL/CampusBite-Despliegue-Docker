@@ -24,7 +24,7 @@ export class NotificacionesService {
     // Evitar conexiones duplicadas
     this.desconectar();
 
-    this.socket = new WebSocket('ws://localhost:8765');
+    this.socket = new WebSocket((window.location.protocol === "https:" ? "wss://" : "ws://") + window.location.host + "/ws");
 
     this.socket.onopen = () => {
       console.log('[WEBSOCKET] Conexión establecida.');

@@ -21,7 +21,7 @@ export interface Estadisticas {
 export class EstadisticasService {
   private http = inject(HttpClient);
 
-  private apiUrl = 'http://localhost:5002/estadisticas';
+  private apiUrl = '/estadisticas';
 
   obtenerEstadisticas(): Observable<Estadisticas> {
     return this.http.get<Estadisticas>(this.apiUrl);

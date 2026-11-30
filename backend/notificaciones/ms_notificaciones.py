@@ -1,3 +1,4 @@
+import os
 
 import asyncio
 import json
@@ -8,12 +9,12 @@ import traceback
 from kafka import KafkaConsumer
 from websockets.asyncio.server import serve
 
-KAFKA_BROKER = "localhost:9092"
+KAFKA_BROKER = os.getenv("KAFKA_BROKER", "localhost:9092")
 TOPICO_PEDIDO_LISTO = "pedido-listo"
 GRUPO_NOTIFICACIONES = "grupo-notificaciones"
 
 HOST = "0.0.0.0"
-PUERTO_WEBSOCKET = 8765
+PUERTO_WEBSOCKET = int(os.getenv("PUERTO_WEBSOCKET", "8765"))
 
 # Relaciona cada cliente WebSocket con el pedido al que está suscrito.
 clientes = {}
@@ -21,7 +22,7 @@ loop_websocket = None
 servidor_listo = threading.Event()
 
 
-async def manejar_cliente(websocket):
+async def manejar_cliente(websocket):                                                                               #2
     pedido_id = None
 
     print("[NOTIFICACIONES] Cliente WebSocket conectado.")
@@ -31,7 +32,7 @@ async def manejar_cliente(websocket):
             try:
                 datos = json.loads(mensaje)
 
-                if datos.get("tipo") == "suscribir":
+                if datos.get("tipo") == "suscribir":                                                                #3
                     pedido_id = datos.get("pedido_id")
 
                     if not pedido_id:
@@ -67,7 +68,7 @@ async def manejar_cliente(websocket):
         print("[NOTIFICACIONES] Cliente desconectado.")
 
 
-async def iniciar_servidor_websocket():
+async def iniciar_servidor_websocket():                                                                                 #1
     global loop_websocket
 
     loop_websocket = asyncio.get_running_loop()
@@ -81,7 +82,7 @@ async def iniciar_servidor_websocket():
 
 
 async def enviar_notificacion(evento):
-    pedido_id = evento.get("id") or evento.get("id_pedido")
+    pedido_id = evento.get("id") or evento.get("id_pedido")                                                              #4
 
     notificacion = {
         "tipo": "pedido_listo",
@@ -93,8 +94,7 @@ async def enviar_notificacion(evento):
     mensaje_json = json.dumps(notificacion, ensure_ascii=False)
 
     conectados = [
-        cliente
-        for cliente, pedido_suscrito in list(clientes.items())
+        cliente for cliente, pedido_suscrito in list(clientes.items())                                                  #5
         if pedido_suscrito == pedido_id
     ]
 
@@ -102,7 +102,7 @@ async def enviar_notificacion(evento):
 
     for cliente in conectados:
         try:
-            await cliente.send(mensaje_json)
+            await cliente.send(mensaje_json)                                                                                #6
             enviados += 1
         except Exception as e:
             print(f"[NOTIFICACIONES] Error enviando mensaje: {e}")

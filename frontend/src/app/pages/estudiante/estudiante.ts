@@ -222,7 +222,7 @@ export class Estudiante implements OnInit, OnDestroy {
     });
 
     this.http.post<any>(
-      'http://localhost:5000/pedidos',
+      '/pedidos',
       pedido,
       { headers }
     ).subscribe({

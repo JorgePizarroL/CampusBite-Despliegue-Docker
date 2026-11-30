@@ -1,3 +1,4 @@
+import os
 
 import json
 import time
@@ -11,7 +12,7 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-KAFKA_BROKER = "localhost:9092"
+KAFKA_BROKER = os.getenv("KAFKA_BROKER", "localhost:9092")
 TOPICO_PEDIDO_CREADO = "pedido-creado"
 GRUPO_ESTADISTICAS = "grupo-estadisticas"
 
@@ -126,4 +127,4 @@ if __name__ == "__main__":
     hilo.start()
 
     print("[ESTADISTICAS] Servicio iniciado en puerto 5002.")
-    app.run(host="0.0.0.0", port=5002, debug=False)
+    app.run(host="0.0.0.0", port=int(os.getenv("PUERTO", "5002")), debug=False)
