@@ -8,3 +8,7 @@ venv/
 node_modules/
 dist/
 .vscode/
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example

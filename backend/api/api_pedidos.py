@@ -1,3 +1,4 @@
+import os
 import json
 import uuid
 import threading
@@ -9,7 +10,8 @@ from kafka import KafkaProducer, KafkaConsumer
 app = Flask(__name__)
 CORS(app)
 
-KAFKA_BROKER = "localhost:9092"
+KAFKA_BROKER = os.getenv("KAFKA_BROKER", "localhost:9092")
+PUERTO = int(os.getenv("PUERTO", "5000"))
 TOPICO_PEDIDO_CREADO = "pedido-creado"
 TOPICO_PEDIDO_LISTO = "pedido-listo"
 
@@ -116,4 +118,4 @@ def consultar_pedido(pedido_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=PUERTO, debug=False)

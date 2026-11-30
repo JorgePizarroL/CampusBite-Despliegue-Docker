@@ -1,0 +1,16 @@
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.env.*
+.git/
+.gitkeep
+.vscode/
+*.log
+consumidor_prueba.py
+productor_prueba.py
+prueba_kafka.py
+notificaciones/cliente_prueba.py
